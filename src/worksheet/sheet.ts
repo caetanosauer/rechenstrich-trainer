@@ -1,15 +1,16 @@
-import { generateSet, type Difficulty, type GenOptions } from '../core/generator';
+import { distinctSet, generateErgaenzen, generateExtra, generateSet, type Difficulty, type GenOptions } from '../core/generator';
 import { makeRng } from '../core/rng';
-import type { Op, Solution, Strategy, Variant } from '../core/types';
+import type { Op, Solution, Strategy, Task, Variant } from '../core/types';
 
-export type SheetType = 'lesen' | 'zeichnen' | 'zuordnen' | 'rechenweg' | 'ze';
+export type SheetType = 'lesen' | 'zeichnen' | 'zuordnen' | 'rechenweg' | 'ze' | 'ergaenzen';
 
 export const SHEET_TYPES: { id: SheetType; label: string }[] = [
   { id: 'lesen', label: 'Aufgabe finden: Welche Aufgabe wurde gerechnet?' },
   { id: 'zeichnen', label: 'Zeichnen: Löse mit dem Rechenstrich' },
   { id: 'zuordnen', label: 'Zuordnen: Welche Beschreibung passt?' },
   { id: 'rechenweg', label: 'Rechenweg aufschreiben' },
-  { id: 'ze', label: 'Zehner und Einer extra (nur Plus)' },
+  { id: 'ze', label: 'Zehner und Einer extra' },
+  { id: 'ergaenzen', label: 'Ergänzen (nur Minus)' },
 ];
 
 export interface SheetSettings {
@@ -99,11 +100,12 @@ export function zuordnenSet(seed: number, op: Op | 'mix', difficulty: Difficulty
 }
 
 /** Tasks of one worksheet section. Every section has its own seed offset. */
-export function sectionTasks(type: Exclude<SheetType, 'zuordnen'>, s: SheetSettings): Solution[] {
+export function sectionTasks(type: Exclude<SheetType, 'zuordnen' | 'ergaenzen'>, s: SheetSettings): Solution[] {
   const offset = { lesen: 1, zeichnen: 2, rechenweg: 3, ze: 4 }[type] * 1000;
-  const opts: GenOptions =
-    type === 'ze'
-      ? { op: '+', strategy: 'S', variant: 'ZE', difficulty: s.difficulty }
-      : { op: s.op, strategy: s.strategy, difficulty: s.difficulty };
+  if (type === 'ze') return distinctSet(s.seed + offset, s.n, (rng) => generateExtra(rng, s.op, s.difficulty), (sol) => sol.task);
+  const opts: GenOptions = { op: s.op, strategy: s.strategy, difficulty: s.difficulty };
   return generateSet(s.seed + offset, s.n, opts);
 }
+
+export const ergaenzenTasks = (s: SheetSettings): Task[] =>
+  distinctSet(s.seed + 6000, s.n, (rng) => generateErgaenzen(rng, s.difficulty), (task) => task);

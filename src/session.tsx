@@ -62,14 +62,19 @@ export const difficultyFor = (level: number): Difficulty => (level >= 2 ? 3 : 2)
  * Task sequence for a practice mode. After a mistake the next task is a
  * similar one with full scaffolding (retry), then the normal flow continues.
  */
-export function useTasks(mode: Mode, make: () => Solution) {
-  const { progress, rng } = useSession();
+export function useTaskFlow<T>(mode: Mode, make: () => T, again: (prev: T) => T) {
+  const { progress } = useSession();
   const [state, setState] = useState(() => ({ n: 0, sol: make(), retry: false }));
   const level = state.retry ? 0 : (progress.level[mode] ?? 0);
   const next = (hadMistake: boolean) =>
     setState((s) => {
       const retry = hadMistake && !s.retry;
-      return { n: s.n + 1, sol: retry ? similarTask(rng, s.sol, 2) : make(), retry };
+      return { n: s.n + 1, sol: retry ? again(s.sol) : make(), retry };
     });
   return { ...state, level, next };
+}
+
+export function useTasks(mode: Mode, make: () => Solution) {
+  const { rng } = useSession();
+  return useTaskFlow(mode, make, (prev) => similarTask(rng, prev, 2));
 }

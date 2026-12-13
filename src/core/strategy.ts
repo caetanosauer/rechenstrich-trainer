@@ -63,6 +63,12 @@ export function solve(task: Task, variant: Variant): Solution | null {
   return { task, variant, strategy: variant === 'H' ? 'H' : 'S', jumps, result };
 }
 
+/** Ergänzen: count up from the smaller to the bigger number, stopping at the next ten. The distance is the result. */
+export function ergaenzen({ a, b }: Task): Jump[] {
+  const ten = Math.ceil(b / 10) * 10;
+  return chain(b, ten > b && ten < a ? [ten - b, a - ten] : [a - b]);
+}
+
 /** Best-fitting strategy for a task: H near a round ten, otherwise stepwise. */
 export function preferredVariant(task: Task): Variant {
   if (task.b % 10 >= 7 && solve(task, 'H')) return 'H';
@@ -118,6 +124,9 @@ export const STRATEGY_NAME: Record<Strategy, string> = {
   H: 'Mit Hilfsaufgabe (H)',
   S: 'Schrittweise (S)',
 };
+
+export const MERKSATZ_ERGAENZEN =
+  'Liegen die beiden Zahlen nah beieinander? Dann starte bei der kleineren Zahl und springe vor bis zur größeren. Die Antwort ist, wie weit du gesprungen bist.';
 
 export const MERKSATZ =
   'Alle Sprünge gehen in dieselbe Richtung = S. Erst zu weit springen und dann in die andere Richtung korrigieren = H.';

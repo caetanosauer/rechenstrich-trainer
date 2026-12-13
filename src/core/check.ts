@@ -1,4 +1,4 @@
-import { classifyJumps, fmtDelta, helperParts, MERKSATZ, opSymbol, resultOf, sign, words } from './strategy';
+import { classifyJumps, ergaenzen, fmtDelta, helperParts, MERKSATZ, opSymbol, resultOf, sign, words } from './strategy';
 import type { CheckResult, Finding, Jump, Op, Solution, Strategy, Task } from './types';
 
 const done = (findings: Finding[]): CheckResult => ({ correct: findings.length === 0, findings });
@@ -267,26 +267,58 @@ export function zehnerEinerSolution(task: Task): Record<keyof ZehnerEinerAnswer,
   const zb = Math.floor(task.b / 10) * 10;
   const ea = task.a % 10;
   const eb = task.b % 10;
-  return { za, zb, zr: za + zb, ea, eb, er: ea + eb, sa: za + zb, sb: ea + eb, sr: task.a + task.b };
+  const s = sign(task.op);
+  const zr = za + s * zb;
+  const er = ea + s * eb;
+  return { za, zb, zr, ea, eb, er, sa: zr, sb: er, sr: resultOf(task) };
 }
 
 export function checkZehnerEiner(task: Task, ans: ZehnerEinerAnswer): CheckResult {
   const x = zehnerEinerSolution(task);
+  const op = opSymbol(task.op);
   const findings: Finding[] = [];
   const add = (field: string, message: string) => findings.push({ mistake: 'sonstiges', field, message });
   if (ans.za !== x.za || ans.zb !== x.zb) {
     add(ans.za !== x.za ? 'za' : 'zb', `Erst die Zehner: ${task.a} hat ${x.za / 10} Zehner (${x.za}), ${task.b} hat ${x.zb / 10} Zehner (${x.zb}).`);
-  } else if (ans.zr !== x.zr) add('zr', `Rechne die Zehner noch einmal: ${x.za} + ${x.zb} = ?`);
+  } else if (ans.zr !== x.zr) add('zr', `Rechne die Zehner noch einmal: ${x.za} ${op} ${x.zb} = ?`);
   if (ans.ea !== x.ea || ans.eb !== x.eb) {
     add(ans.ea !== x.ea ? 'ea' : 'eb', `Dann die Einer: ${task.a} hat ${x.ea} Einer, ${task.b} hat ${x.eb} Einer.`);
-  } else if (ans.er !== x.er) add('er', `Rechne die Einer noch einmal: ${x.ea} + ${x.eb} = ?`);
+  } else if (ans.er !== x.er) add('er', `Rechne die Einer noch einmal: ${x.ea} ${op} ${x.eb} = ?`);
   if (findings.length) return done(findings);
   if (ans.sa !== x.sa || ans.sb !== x.sb) {
     add(ans.sa !== x.sa ? 'sa' : 'sb', `Zum Schluss beide Ergebnisse zusammen: ${x.zr} + ${x.er}.`);
+  } else if (task.op === '-' && ans.sr === x.sa - x.sb) {
+    add('sr', `Die ${x.sb} Einer bleiben übrig, sie gehören dazu. Rechne zum Schluss plus: ${x.sa} + ${x.sb} = ?`);
   } else if (ans.sr !== x.sr) {
     add('sr', `Rechne noch einmal: ${x.sa} + ${x.sb} = ? Achtung, ${x.er} hat ${x.er >= 10 ? 'selbst einen Zehner' : 'nur Einer'}.`);
   }
   return done(findings);
+}
+
+// ---------- "Löse durch Ergänzen" ----------
+
+/** `steps`: size of each jump she filled in; leave out if only the result was asked. */
+export function checkErgaenzen(task: Task, ans: { steps?: (number | undefined)[]; result?: number }): CheckResult {
+  const { a, b } = task;
+  const jumps = ergaenzen(task);
+  const result = resultOf(task);
+  const wrong = ans.steps ? jumps.findIndex((j, i) => ans.steps![i] !== j.delta) : -1;
+  if (wrong >= 0) {
+    const { from, to } = jumps[wrong];
+    return done([{ mistake: 'sonstiges', field: `j${wrong}`, flashJump: wrong, message: `Schau auf den blinkenden Sprung: Wie viel fehlt von ${from} bis ${to}?` }]);
+  }
+  const n = ans.result;
+  if (n === result) return done([]);
+  const finding = (message: string, mistake: Finding['mistake'] = 'sonstiges', flashJump?: number) =>
+    done([{ mistake, field: 'result', message, flashJump }]);
+  if (n === a || n === b) {
+    return finding(`${n} steht schon in der Aufgabe. Gesucht ist, wie weit es von ${b} bis ${a} ist.`);
+  }
+  if (jumps.length === 2 && n === jumps[0].delta) {
+    return finding(`Damit bist du erst bei ${jumps[0].to}. Wie viel fehlt noch bis ${a}? Zähle beide Sprünge zusammen.`, 'sprung_ignoriert', 1);
+  }
+  if (n === result + 1) return finding(`Fast! Die ${b} selbst zählst du nicht mit. Der erste Schritt geht von ${b} zu ${b + 1}.`);
+  return finding(`Von ${b} bis ${a} ist es nur ein kleines Stück. Starte bei ${b} und zähle weiter bis ${a}.`);
 }
 
 // ---------- Zeichnen: checks at every step ----------

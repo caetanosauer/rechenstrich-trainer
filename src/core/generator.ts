@@ -1,5 +1,5 @@
 import { makeRng, type Rng } from './rng';
-import { resultOf, solve } from './strategy';
+import { ergaenzen, resultOf, solve } from './strategy';
 import type { Op, Solution, Strategy, Task, Variant } from './types';
 
 export type Difficulty = 1 | 2 | 3;
@@ -93,16 +93,42 @@ export function generateComparison(rng: Rng, op: Op | 'mix'): Task {
 
 const key = (t: Task) => `${t.a}${t.op}${t.b}`;
 
+/** Tasks for "Zehner und Einer extra". Minus never crosses a ten (47 − 21), as in the workbook. */
+export function generateExtra(rng: Rng, op: Op | 'mix', difficulty: Difficulty): Solution {
+  const realOp: Op = op === 'mix' ? (rng.chance(0.6) ? '-' : '+') : op;
+  if (realOp === '+') return generateTask(rng, { op: '+', strategy: 'S', variant: 'ZE', difficulty });
+  const tb = rng.int(1, Math.floor(MAX_B[difficulty] / 10));
+  const ta = rng.int(tb + 1, 9);
+  const eb = rng.int(1, 8);
+  const ea = rng.int(eb + 1, 9);
+  return solve({ a: ta * 10 + ea, op: '-', b: tb * 10 + eb }, 'ZE')!;
+}
+
+const MAX_DIFF: Record<Difficulty, number> = { 1: 5, 2: 9, 3: 12 };
+
+/** Minus tasks with two numbers close together (61 − 59), mostly across a ten. */
+export function generateErgaenzen(rng: Rng, difficulty: Difficulty): Task {
+  const cross = rng.chance(0.7);
+  for (;;) {
+    const b = rng.int(11, 97);
+    const task: Task = { a: b + rng.int(1, MAX_DIFF[difficulty]), op: '-', b };
+    if (task.a < 100 && b % 10 !== 0 && ergaenzen(task).length === (cross ? 2 : 1)) return task;
+  }
+}
+
 /** A reproducible set of distinct tasks: same seed and options give the same set. */
-export function generateSet(seed: number, n: number, opts: GenOptions): Solution[] {
+export const generateSet = (seed: number, n: number, opts: GenOptions): Solution[] =>
+  distinctSet(seed, n, (rng) => generateTask(rng, opts), (sol) => sol.task);
+
+export function distinctSet<T>(seed: number, n: number, make: (rng: Rng) => T, taskOf: (x: T) => Task): T[] {
   const rng = makeRng(seed);
   const seen = new Set<string>();
-  const out: Solution[] = [];
+  const out: T[] = [];
   for (let guard = 0; out.length < n && guard < n * 50; guard++) {
-    const sol = generateTask(rng, opts);
-    if (seen.has(key(sol.task))) continue;
-    seen.add(key(sol.task));
-    out.push(sol);
+    const x = make(rng);
+    if (seen.has(key(taskOf(x)))) continue;
+    seen.add(key(taskOf(x)));
+    out.push(x);
   }
   return out;
 }

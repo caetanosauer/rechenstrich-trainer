@@ -1,12 +1,13 @@
 import type { Rng } from './rng';
 import type { MistakeId } from './types';
 
-export type Mode = 'lesen' | 'zeichnen' | 'rechenweg' | 'zuordnen' | 'sprechen' | 'frosch';
+export type Mode = 'lesen' | 'zeichnen' | 'rechenweg' | 'ergaenzen' | 'zuordnen' | 'sprechen' | 'frosch';
 
 export const MODE_LABEL: Record<Mode, string> = {
   lesen: 'Aufgabe finden',
   zeichnen: 'Zeichnen',
   rechenweg: 'Rechenweg',
+  ergaenzen: 'Ergänzen',
   zuordnen: 'Zuordnen',
   sprechen: 'Erklären (Sprechsatz)',
   frosch: 'Froschsprung',

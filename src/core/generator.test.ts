@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { crossesTen, generateComparison, generateSet, generateTask, isSuitable, similarTask, type GenOptions } from './generator';
+import { crossesTen, generateComparison, generateErgaenzen, generateExtra, generateSet, generateTask, isSuitable, similarTask, type GenOptions } from './generator';
 import { makeRng } from './rng';
-import { beschreibung, classifyJumps, fmtTotal, idee, preferredVariant, solve, sprechsatz } from './strategy';
+import { beschreibung, classifyJumps, ergaenzen, fmtTotal, idee, preferredVariant, solve, sprechsatz } from './strategy';
 import type { Op, Task } from './types';
 
 const t = (a: number, op: Op, b: number): Task => ({ a, op, b });
@@ -188,6 +188,33 @@ describe('generator', () => {
     expect(isSuitable(t(44, '-', 16), 'NZ', 2)).toBe(true);
     expect(isSuitable(t(59, '+', 24), 'ZE', 2)).toBe(true);
     expect(isSuitable(t(59, '+', 24), 'H', 2)).toBe(false);
+  });
+
+  it('Zehner und Einer extra: minus never crosses a ten', () => {
+    for (const difficulty of [1, 2, 3] as const) {
+      const rng = makeRng(13);
+      for (let i = 0; i < 500; i++) {
+        const { task, result } = generateExtra(rng, '-', difficulty);
+        expect(task.op).toBe('-');
+        expect(task.a % 10).toBeGreaterThan(task.b % 10);
+        expect(result).toBeGreaterThan(10);
+      }
+    }
+  });
+
+  it('Ergänzen: close numbers, up to the next ten and on to the bigger number', () => {
+    expect(ergaenzen(t(42, '-', 37)).map((j) => j.delta)).toEqual([3, 2]);
+    expect(ergaenzen(t(40, '-', 37)).map((j) => j.delta)).toEqual([3]);
+    expect(ergaenzen(t(73, '-', 71)).map((j) => j.delta)).toEqual([2]);
+    for (const difficulty of [1, 2, 3] as const) {
+      const rng = makeRng(17);
+      for (let i = 0; i < 500; i++) {
+        const { a, b } = generateErgaenzen(rng, difficulty);
+        expect(a - b).toBeGreaterThanOrEqual(1);
+        expect(a - b).toBeLessThanOrEqual([5, 9, 12][difficulty - 1]);
+        expect(a).toBeLessThan(100);
+      }
+    }
   });
 
   it('gives a similar but different task for the retry', () => {

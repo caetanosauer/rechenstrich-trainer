@@ -3,11 +3,11 @@ import { Feedback, Field, Keypad, LevelDots, Merke, OpChoice, useFields } from '
 import { Rechenstrich } from '../components/Rechenstrich';
 import { Sprechen } from '../components/Sprechen';
 import { checkRechenweg, checkZehnerEiner, type RechenwegResult, type ZehnerEinerAnswer } from '../core/check';
-import { generateTask } from '../core/generator';
+import { generateExtra, generateTask } from '../core/generator';
 import { pickFocus } from '../core/progress';
-import { fmtTask, fmtTotal, solve, STRATEGY_NAME } from '../core/strategy';
+import { fmtTask, fmtTotal, opSymbol, solve, STRATEGY_NAME } from '../core/strategy';
 import type { Finding, MistakeId, Op, Solution } from '../core/types';
-import { difficultyFor, useSession, useTasks } from '../session';
+import { difficultyFor, useSession, useTaskFlow, useTasks } from '../session';
 
 type Format = 'weg' | 'ze';
 
@@ -149,9 +149,12 @@ function WegTask({ sol, level, onNext }: { sol: Solution; level: number; onNext(
 }
 
 function ZeMode() {
-  const { progress, rng } = useSession();
-  const make = () => generateTask(rng, { op: '+', strategy: 'S', variant: 'ZE', difficulty: difficultyFor(progress.level.rechenweg ?? 0) });
-  const tasks = useTasks('rechenweg', make);
+  const { progress, rng, opPref } = useSession();
+  const tasks = useTaskFlow(
+    'rechenweg',
+    () => generateExtra(rng, opPref, difficultyFor(progress.level.rechenweg ?? 0)),
+    (prev) => generateExtra(rng, prev.task.op, 2),
+  );
   return (
     <>
       <header className="mode-head">
@@ -188,11 +191,11 @@ function ZeTask({ sol, level, onNext }: { sol: Solution; level: number; onNext(h
     }
   };
 
-  const row = (label: string, ids: readonly [string, string, string]) => (
+  const row = (label: string, ids: readonly [string, string, string], op: Op = '+') => (
     <p className="equation">
       <span className="rowlabel">{label}</span>
       <Field f={f} id={ids[0]} bad={findings.some((x) => x.field === ids[0])} locked={solved || ids[0] in given} />
-      <span className="eq">+</span>
+      <span className="eq">{opSymbol(op)}</span>
       <Field f={f} id={ids[1]} bad={findings.some((x) => x.field === ids[1])} locked={solved || ids[1] in given} />
       <span className="eq">=</span>
       <Field f={f} id={ids[2]} bad={findings.some((x) => x.field === ids[2])} locked={solved} />
@@ -205,8 +208,8 @@ function ZeTask({ sol, level, onNext }: { sol: Solution; level: number; onNext(h
         <p className="aufgabe">
           {fmtTask(sol.task)} = <span className={solved ? 'ergebnis' : 'ergebnis leer'}>{solved ? sol.result : '?'}</span>
         </p>
-        {row('Zehner', ['za', 'zb', 'zr'])}
-        {row('Einer', ['ea', 'eb', 'er'])}
+        {row('Zehner', ['za', 'zb', 'zr'], sol.task.op)}
+        {row('Einer', ['ea', 'eb', 'er'], sol.task.op)}
         {row('Zusammen', ['sa', 'sb', 'sr'])}
       </div>
       {solved ? <Feedback ok={<p>Richtig! {fmtTask(sol.task)} = {sol.result}.</p>} /> : <Feedback findings={findings} />}

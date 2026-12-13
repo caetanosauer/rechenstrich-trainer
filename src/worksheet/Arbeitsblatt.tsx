@@ -3,9 +3,9 @@ import { Nr } from '../components/inputs';
 import { Rechenstrich } from '../components/Rechenstrich';
 import { zehnerEinerSolution } from '../core/check';
 import { randomSeed } from '../core/rng';
-import { beschreibung, fmtDelta, fmtTask, opSymbol } from '../core/strategy';
-import type { Op, Solution } from '../core/types';
-import { sectionTasks, SHEET_TYPES, toQuery, zuordnenSet, type SheetSettings, type SheetType } from './sheet';
+import { beschreibung, ergaenzen, fmtDelta, fmtTask, opSymbol, resultOf } from '../core/strategy';
+import type { Jump, Op } from '../core/types';
+import { ergaenzenTasks, sectionTasks, SHEET_TYPES, toQuery, zuordnenSet, type SheetSettings, type SheetType } from './sheet';
 
 const W = 400;
 const opWord = (op: Op | 'mix') => (op === '-' ? 'Minusaufgaben' : op === '+' ? 'Plusaufgaben' : 'Aufgaben');
@@ -28,8 +28,8 @@ function Section({ n, title, children }: { n: number; title: string; children: R
   );
 }
 
-const stepLines = (sol: Solution) =>
-  sol.jumps.map((j) => `${j.from} ${opSymbol(j.delta < 0 ? '-' : '+')} ${Math.abs(j.delta)} = ${j.to}`).join(',  ');
+const stepLines = (jumps: Jump[]) =>
+  jumps.map((j) => `${j.from} ${opSymbol(j.delta < 0 ? '-' : '+')} ${Math.abs(j.delta)} = ${j.to}`).join(',  ');
 
 export function Arbeitsblatt({ settings: s, onChange }: { settings: SheetSettings; onChange(s: SheetSettings): void }) {
   const set = (patch: Partial<SheetSettings>) => onChange({ ...s, ...patch });
@@ -41,6 +41,7 @@ export function Arbeitsblatt({ settings: s, onChange }: { settings: SheetSetting
     rechenweg: sectionTasks('rechenweg', s),
     ze: sectionTasks('ze', s),
   };
+  const erg = ergaenzenTasks(s);
   const zu = zuordnenSet(s.seed + 5000, s.op, s.difficulty);
 
   const sections: Record<SheetType, (n: number) => ReactNode> = {
@@ -132,9 +133,24 @@ export function Arbeitsblatt({ settings: s, onChange }: { settings: SheetSetting
               </p>
               {[0, 1, 2].map((k) => (
                 <p key={k}>
-                  <Blank /> + <Blank /> = <Blank />
+                  <Blank /> {k < 2 ? opSymbol(sol.task.op) : '+'} <Blank /> = <Blank />
                 </p>
               ))}
+            </div>
+          ))}
+        </div>
+      </Section>
+    ),
+    ergaenzen: (n) => (
+      <Section key="ergaenzen" n={n} title="Löse durch Ergänzen. Springe von der kleineren Zahl vor bis zur größeren.">
+        <div className="ws-grid two">
+          {erg.map((task, i) => (
+            <div className="ws-item" key={i}>
+              <p className="ws-answer">
+                <span className="ws-abc">{String.fromCharCode(97 + i)})</span>
+                {fmtTask(task)} = <Blank />
+              </p>
+              <Rechenstrich start={task.b} jumps={[]} startAt={0.08} width={W} />
             </div>
           ))}
         </div>
@@ -185,7 +201,7 @@ export function Arbeitsblatt({ settings: s, onChange }: { settings: SheetSetting
         <ol className="ws-key wide">
           {tasks.rechenweg.map((sol, i) => (
             <li key={i}>
-              {fmtTask(sol.task)}: {stepLines(sol)} <b>({sol.strategy})</b>
+              {fmtTask(sol.task)}: {stepLines(sol.jumps)} <b>({sol.strategy})</b>
             </li>
           ))}
         </ol>
@@ -196,12 +212,24 @@ export function Arbeitsblatt({ settings: s, onChange }: { settings: SheetSetting
         <ol className="ws-key wide">
           {tasks.ze.map((sol, i) => {
             const x = zehnerEinerSolution(sol.task);
+            const op = opSymbol(sol.task.op);
             return (
               <li key={i}>
-                {fmtTask(sol.task)} = {x.sr}: {x.za} + {x.zb} = {x.zr}, {x.ea} + {x.eb} = {x.er}, {x.sa} + {x.sb} = {x.sr}
+                {fmtTask(sol.task)} = {x.sr}: {x.za} {op} {x.zb} = {x.zr}, {x.ea} {op} {x.eb} = {x.er}, {x.sa} + {x.sb} = {x.sr}
               </li>
             );
           })}
+        </ol>
+      </Section>
+    ),
+    ergaenzen: (n) => (
+      <Section key="ergaenzen" n={n} title="Ergänzen">
+        <ol className="ws-key wide">
+          {erg.map((task, i) => (
+            <li key={i}>
+              {fmtTask(task)} = <b>{resultOf(task)}</b>: {stepLines(ergaenzen(task))}
+            </li>
+          ))}
         </ol>
       </Section>
     ),

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  checkErgaenzen,
   checkFertig,
   checkLandung,
   checkLesen,
@@ -182,6 +183,36 @@ describe('Zehner und Einer extra', () => {
     expect(checkZehnerEiner(task, right).correct).toBe(true);
     expect(checkZehnerEiner(task, { ...right, sr: 53 }).findings[0].field).toBe('sr');
     expect(checkZehnerEiner(task, { ...right, za: 4 }).findings[0].field).toBe('za');
+  });
+});
+
+describe('Zehner und Einer extra, minus', () => {
+  it('checks 47 − 21 → 40 − 20, 7 − 1, 20 + 6', () => {
+    const task = t(47, '-', 21);
+    const right = zehnerEinerSolution(task);
+    expect(right).toEqual({ za: 40, zb: 20, zr: 20, ea: 7, eb: 1, er: 6, sa: 20, sb: 6, sr: 26 });
+    expect(checkZehnerEiner(task, right).correct).toBe(true);
+    expect(checkZehnerEiner(task, { ...right, sr: 14 }).findings[0].message).toContain('plus: 20 + 6');
+    expect(checkZehnerEiner(task, { ...right, zr: 60 }).findings[0].message).toContain('40 − 20');
+  });
+});
+
+describe('Ergänzen', () => {
+  it('accepts the workbook tasks', () => {
+    for (const [a, b, r] of [[36, 35, 1], [73, 71, 2], [61, 59, 2], [42, 37, 5]]) {
+      expect(checkErgaenzen(t(a, '-', b), { result: r }).correct).toBe(true);
+    }
+  });
+  it('diagnoses typical mistakes', () => {
+    const say = (result: number) => checkErgaenzen(t(42, '-', 37), { result }).findings[0];
+    expect(say(42).message).toContain('steht schon in der Aufgabe');
+    expect(say(3)).toMatchObject({ mistake: 'sprung_ignoriert', flashJump: 1 });
+    expect(say(6).message).toContain('zählst du nicht mit');
+    expect(say(15).message).toContain('nur ein kleines Stück');
+  });
+  it('flags the first wrong or missing step', () => {
+    const r = checkErgaenzen(t(42, '-', 37), { steps: [3, undefined], result: 5 });
+    expect(r.findings[0]).toMatchObject({ field: 'j1', flashJump: 1 });
   });
 });
 

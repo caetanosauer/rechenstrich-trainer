@@ -144,10 +144,10 @@ export function Feedback({ findings, ok, children }: { findings?: Finding[]; ok?
   );
 }
 
-export function Merke() {
+export function Merke({ text = MERKSATZ }: { text?: string }) {
   return (
     <aside className="merke">
-      <b>Merke:</b> {MERKSATZ}
+      <b>Merke:</b> {text}
     </aside>
   );
 }
