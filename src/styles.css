@@ -733,6 +733,10 @@ main {
   background: #fff7ed;
 }
 
+/* ---------- Froschsprung ---------- */
+
+/* The game styles itself: src/game/frosch.css, szene.css, art.css, teich.css. */
+
 /* ---------- Eltern ---------- */
 
 .eltern h3 {

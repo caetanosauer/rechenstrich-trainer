@@ -46,7 +46,7 @@ export function Eltern() {
                   <th>{MODE_LABEL[m]}</th>
                   <td>{s.total}</td>
                   <td className={tone(s)}>{pct(s)}</td>
-                  <td>{m === 'sprechen' ? '' : LEVELS[progress.level[m] ?? 0]}</td>
+                  <td>{m === 'sprechen' || m === 'frosch' ? '' : LEVELS[progress.level[m] ?? 0]}</td>
                   {days.map((d) => {
                     const x = modeStat(attempts.filter((a) => dayKey(a.t) === d), m);
                     return (

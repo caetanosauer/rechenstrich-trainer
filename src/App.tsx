@@ -3,6 +3,7 @@ import { Menu } from './components/Menu';
 import { randomSeed } from './core/rng';
 import { Eltern } from './modes/Eltern';
 import { Entdecken } from './modes/Entdecken';
+import { Frosch } from './modes/Frosch';
 import { Lesen } from './modes/Lesen';
 import { Rechenweg } from './modes/Rechenweg';
 import { Zeichnen } from './modes/Zeichnen';
@@ -17,6 +18,7 @@ const ROUTES = [
   { id: 'zeichnen', label: 'Zeichnen', icon: '✏️' },
   { id: 'rechenweg', label: 'Rechenweg', icon: '📝' },
   { id: 'zuordnen', label: 'Zuordnen', icon: '🔗' },
+  { id: 'frosch', label: 'Froschsprung', icon: '🐸' },
   { id: 'arbeitsblatt', label: 'Arbeitsblätter', icon: '🖨️' },
   { id: 'eltern', label: 'Lernstand', icon: '📊' },
 ] as const;
@@ -82,6 +84,7 @@ export function App() {
         {route === 'zeichnen' && <Zeichnen />}
         {route === 'rechenweg' && <Rechenweg />}
         {route === 'zuordnen' && <Zuordnen />}
+        {route === 'frosch' && <Frosch />}
         {route === 'arbeitsblatt' && <Arbeitsblatt settings={sheet} onChange={changeSheet} />}
         {route === 'eltern' && <Eltern />}
       </main>

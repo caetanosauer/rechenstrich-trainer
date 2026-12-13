@@ -1,0 +1,564 @@
+/* Froschsprung game UI around the stage: frame, HUD, jump and answer buttons, win card. */
+
+.frosch {
+  --fr-blue: #0ea5e9;
+  --fr-blue-dark: #0369a1;
+  --fr-green: #22c55e;
+  --fr-green-dark: #15803d;
+}
+
+/* ---------- Stage frame ---------- */
+
+.fr-card {
+  overflow: hidden;
+  border: 3px solid var(--fr-blue);
+  border-radius: 22px;
+  background: #fffbeb;
+  box-shadow: 0 5px 0 var(--fr-blue-dark);
+}
+
+.fr-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+}
+
+.fr-aufgabe {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 36px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.fr-ergebnis {
+  color: var(--fr-green-dark);
+}
+
+.fr-ergebnis.leer {
+  display: inline-grid;
+  place-items: center;
+  min-width: 58px;
+  height: 48px;
+  border: 3px dashed #94a3b8;
+  border-radius: 12px;
+  background: #fff;
+  color: #94a3b8;
+}
+
+.fr-zaehler {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 76px;
+  min-height: 48px;
+  padding: 2px 12px 2px 6px;
+  border: 2px solid #fcd34d;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 24px;
+}
+
+.fr-zaehler svg {
+  width: 34px;
+  height: 34px;
+}
+
+.fr-zaehler .bump {
+  animation: fr-bump 0.45s ease-out;
+}
+
+@keyframes fr-bump {
+  40% {
+    transform: scale(1.45);
+  }
+}
+
+.fr-ton {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 2px solid #bae6fd;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.fr-ton svg {
+  width: 26px;
+  height: 26px;
+  fill: #0369a1;
+}
+
+.fr-ton .fr-ton-linie {
+  fill: none;
+  stroke: #0369a1;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.fr-stand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 14px;
+  background: #0c4a6e;
+  color: #fff;
+  font-size: 19px;
+}
+
+.fr-stand p {
+  margin: 0;
+}
+
+.fr-stand b {
+  color: #fde68a;
+}
+
+.fr-stand .warn {
+  color: #fdba74;
+}
+
+.fr-pips {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 4px;
+}
+
+.fr-pips i {
+  width: 12px;
+  height: 12px;
+  border: 2px solid #7dd3fc;
+  border-radius: 50%;
+}
+
+.fr-pips i.on {
+  border-color: #86efac;
+  background: #4ade80;
+}
+
+/* ---------- Panels below the stage ---------- */
+
+.fr-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border: 3px solid #fcd34d;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 4px 0 #f59e0b;
+  text-align: center;
+}
+
+.fr-panel.locked {
+  pointer-events: none;
+}
+
+.fr-frage {
+  margin: 0;
+  font-size: 21px;
+}
+
+.fr-seerose {
+  color: var(--fr-green-dark);
+}
+
+.fr-gleichung {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 32px;
+  font-weight: 800;
+}
+
+/* Big candy buttons: a coloured face over a darker base that sinks when pressed. */
+.fr-dir,
+.fr-size,
+.fr-option,
+.fr-go,
+.fr-klein {
+  border: none;
+  font-weight: 800;
+  transition: transform 0.06s, box-shadow 0.06s;
+}
+
+.fr-dir:active:not(:disabled),
+.fr-size:active:not(:disabled),
+.fr-option:active:not(:disabled),
+.fr-go:active:not(:disabled),
+.fr-klein:active {
+  transform: translateY(4px);
+  box-shadow: none;
+}
+
+.fr-dirs {
+  display: flex;
+  gap: 10px;
+}
+
+.fr-dir {
+  min-width: 132px;
+  min-height: 56px;
+  padding: 0 18px;
+  border-radius: 16px;
+  font-size: 21px;
+}
+
+.fr-dir.back {
+  background: #ffedd5;
+  box-shadow: 0 4px 0 #fdba74;
+  color: #9a3412;
+}
+
+.fr-dir.fwd {
+  background: #dbeafe;
+  box-shadow: 0 4px 0 #93c5fd;
+  color: #1e40af;
+}
+
+.fr-dir.back.on {
+  background: #f97316;
+  box-shadow: 0 4px 0 #9a3412;
+  color: #fff;
+}
+
+.fr-dir.fwd.on {
+  background: #3b82f6;
+  box-shadow: 0 4px 0 #1e3a8a;
+  color: #fff;
+}
+
+.fr-sizes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.fr-size {
+  min-width: 64px;
+  min-height: 58px;
+  padding: 0 10px;
+  border-radius: 16px;
+  font-size: 24px;
+}
+
+.fr-size.fwd {
+  background: #eff6ff;
+  box-shadow: 0 4px 0 #93c5fd, inset 0 0 0 2px #bfdbfe;
+  color: #1d4ed8;
+}
+
+.fr-size.back {
+  background: #fff7ed;
+  box-shadow: 0 4px 0 #fdba74, inset 0 0 0 2px #fed7aa;
+  color: #c2410c;
+}
+
+.fr-size:disabled {
+  opacity: 0.3;
+}
+
+.fr-options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 120px));
+  gap: 12px;
+}
+
+.fr-option {
+  min-height: 78px;
+  border-radius: 20px;
+  background: #ecfdf5;
+  box-shadow: 0 5px 0 #34d399, inset 0 0 0 3px #a7f3d0;
+  color: #064e3b;
+  font-size: 36px;
+}
+
+.fr-option.used {
+  background: #f1f5f9;
+  box-shadow: inset 0 0 0 3px #e2e8f0;
+  color: #94a3b8;
+  text-decoration: line-through 3px;
+}
+
+.fr-option.hit {
+  background: var(--fr-green);
+  box-shadow: 0 5px 0 var(--fr-green-dark);
+  color: #fff;
+}
+
+.fr-tipp {
+  position: relative;
+  max-width: 34em;
+  margin: 4px 0 0;
+  padding: 10px 16px;
+  border: 2px solid #fcd34d;
+  border-radius: 16px;
+  background: #fef9c3;
+  font-size: 19px;
+  animation: fr-tipp 0.3s ease-out;
+}
+
+.fr-tipp::before {
+  content: '';
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  border-top: 2px solid #fcd34d;
+  border-left: 2px solid #fcd34d;
+  background: #fef9c3;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+@keyframes fr-tipp {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+.fr-klein {
+  min-height: 48px;
+  padding: 0 18px;
+  border-radius: 14px;
+  background: #f8fafc;
+  box-shadow: 0 3px 0 #cbd5e1, inset 0 0 0 2px #e2e8f0;
+  color: #334155;
+  font-size: 18px;
+}
+
+.fr-go {
+  min-height: 60px;
+  padding: 0 26px;
+  border-radius: 18px;
+  background: var(--fr-green);
+  box-shadow: 0 5px 0 var(--fr-green-dark);
+  color: #fff;
+  font-size: 23px;
+}
+
+.fr-go.soft {
+  background: #fff;
+  box-shadow: 0 5px 0 #cbd5e1, inset 0 0 0 3px #e2e8f0;
+  color: #334155;
+}
+
+.fr-schnapp {
+  justify-content: center;
+  min-height: 180px;
+  border-color: #86efac;
+  box-shadow: 0 4px 0 #22c55e;
+  color: var(--fr-green-dark);
+  font-size: 40px;
+  font-weight: 800;
+}
+
+.fr-muede p {
+  max-width: 30em;
+  margin: 0;
+  font-size: 20px;
+}
+
+.fr-muede-frosch {
+  width: 110px;
+}
+
+/* ---------- Win ---------- */
+
+.fr-win {
+  border-color: #86efac;
+  background: linear-gradient(#f0fdf4, #fff 60%);
+  box-shadow: 0 4px 0 #22c55e;
+}
+
+.fr-win-stars {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.fr-win-star {
+  width: 84px;
+  height: 84px;
+}
+
+.fr-win-star.mitte {
+  width: 104px;
+  height: 104px;
+  margin-bottom: 14px;
+}
+
+.fr-star-pop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fr-star-pop 0.45s cubic-bezier(0.3, 1.7, 0.5, 1) both;
+}
+
+@keyframes fr-star-pop {
+  from {
+    transform: scale(0.2) rotate(-60deg);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1) rotate(0);
+    opacity: 1;
+  }
+}
+
+.fr-win-titel {
+  margin: 0;
+  font-size: 30px;
+}
+
+.fr-win-titel b {
+  color: var(--fr-green-dark);
+}
+
+.fr-win-text {
+  max-width: 32em;
+  margin: 0;
+  font-size: 19px;
+}
+
+.fr-win-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.fr-win-buttons.da {
+  opacity: 1;
+}
+
+.fr-neu {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 8px 0 4px;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #fef9c3;
+  animation: fr-tipp 0.3s ease-out;
+}
+
+.fr-neu p {
+  margin: 0;
+  font-size: 23px;
+}
+
+.fr-neu-bild {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 150px;
+  height: 130px;
+}
+
+.fr-neu-bild svg {
+  position: relative;
+  animation: fr-star-pop 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+.fr-neu-strahlen {
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(#fde68a 0 12deg, transparent 12deg 30deg);
+  mask: radial-gradient(circle, #000 35%, transparent 70%);
+  -webkit-mask: radial-gradient(circle, #000 35%, transparent 70%);
+  animation: fr-dreh 9s linear infinite;
+}
+
+@keyframes fr-dreh {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.fr-konfetti i {
+  position: absolute;
+  top: -12px;
+  width: 9px;
+  height: 14px;
+  border-radius: 2px;
+  background: #f472b6;
+  animation: fr-fall 1.8s ease-in forwards;
+}
+
+.fr-konfetti i:nth-child(3n) {
+  background: #60a5fa;
+}
+
+.fr-konfetti i:nth-child(3n + 1) {
+  background: #facc15;
+}
+
+@keyframes fr-fall {
+  to {
+    transform: translateY(240px) rotate(540deg);
+    opacity: 0;
+  }
+}
+
+/* ---------- Phones ---------- */
+
+@media (max-width: 560px) {
+  .fr-aufgabe {
+    gap: 6px;
+    font-size: 28px;
+  }
+  .fr-ergebnis.leer {
+    min-width: 48px;
+    height: 42px;
+  }
+  .fr-zaehler {
+    min-width: 0;
+    padding-right: 10px;
+    font-size: 20px;
+  }
+  .fr-zaehler svg {
+    width: 28px;
+    height: 28px;
+  }
+  .fr-stand {
+    font-size: 17px;
+  }
+  .fr-panel {
+    padding: 14px 10px;
+  }
+  .fr-options {
+    grid-template-columns: repeat(2, minmax(0, 140px));
+  }
+  .fr-size {
+    min-width: 56px;
+  }
+  .fr-sizes {
+    gap: 8px;
+  }
+}
+
+/* Only big decoration stops; gameplay animation and small character life stay. */
+@media (prefers-reduced-motion: reduce) {
+  .fr-konfetti {
+    display: none;
+  }
+  .fr-neu-strahlen {
+    animation: none;
+  }
+}

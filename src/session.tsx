@@ -13,6 +13,7 @@ interface Session {
   setOpPref(op: OpPref): void;
   record(a: Omit<Attempt, 't'>): void;
   vote(s: Strategy): void;
+  addSterne(n: number): void;
   reset(): void;
 }
 
@@ -42,6 +43,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     },
     record: (a) => update((p) => recordAttempt(p, a)),
     vote: (s) => update((p) => ({ ...p, vorlieben: { ...p.vorlieben, [s]: p.vorlieben[s] + 1 } })),
+    addSterne: (n) => update((p) => ({ ...p, sterne: p.sterne + n })),
     reset: () => update(() => emptyProgress()),
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

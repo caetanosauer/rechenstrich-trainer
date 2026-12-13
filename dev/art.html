@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Froschsprung – Art-Galerie</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 16px 24px 48px;
+        background: #fff8e7;
+        color: #1f2937;
+        font-family: ui-rounded, 'SF Pro Rounded', 'Nunito', 'Segoe UI', system-ui, sans-serif;
+      }
+      h1 { font-size: 24px; }
+      h2 { font-size: 18px; margin: 28px 0 8px; }
+      .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+      .cell { background: #fff; border: 1px solid #eadfbf; border-radius: 10px; padding: 6px; text-align: center; font-size: 13px; }
+      .cell svg { display: block; margin: 0 auto 4px; }
+      .scene { margin-bottom: 8px; }
+      .scene svg { display: block; border-radius: 10px; border: 1px solid #eadfbf; }
+      label { font-size: 14px; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/game/dev/art-preview.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,239 @@
+/* Idle animations for src/game/art.tsx. Transforms in SVG CSS use user units for px. */
+
+.art-frog {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.art-frog-happy {
+  animation: art-frog-bounce 0.9s ease-in-out infinite;
+}
+.art-frog-oops {
+  animation: art-frog-wobble 1.4s ease-in-out infinite;
+}
+.art-frog-sleep {
+  animation: art-frog-breathe 3.2s ease-in-out infinite;
+}
+.art-frog-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: art-frog-blink 4.6s infinite;
+}
+.art-frog-throat {
+  transform-box: fill-box;
+  transform-origin: 50% 30%;
+  animation: art-frog-throat 2.4s ease-in-out infinite;
+}
+
+@keyframes art-frog-bounce {
+  0%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  50% {
+    transform: translateY(-4px) scale(0.97, 1.03);
+  }
+}
+@keyframes art-frog-wobble {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-4deg);
+  }
+  75% {
+    transform: rotate(4deg);
+  }
+}
+@keyframes art-frog-breathe {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  50% {
+    transform: scale(1.03, 0.95);
+  }
+}
+@keyframes art-frog-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes art-frog-throat {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.2, 1.3);
+  }
+}
+
+/* Fly */
+.art-fly {
+  animation: art-fly-hover 1.8s ease-in-out infinite;
+}
+.art-fly-wing {
+  transform-box: fill-box;
+  animation: art-fly-flap-l 0.14s ease-in-out infinite alternate;
+}
+.art-fly-wing-l {
+  transform-origin: 100% 100%;
+}
+.art-fly-wing-r {
+  transform-origin: 0% 100%;
+  animation-name: art-fly-flap-r;
+}
+@keyframes art-fly-hover {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(1px, -2px);
+  }
+}
+@keyframes art-fly-flap-l {
+  to {
+    transform: rotate(20deg);
+  }
+}
+@keyframes art-fly-flap-r {
+  to {
+    transform: rotate(-20deg);
+  }
+}
+
+/* Extras */
+.art-sparkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: art-twinkle 1.3s ease-in-out infinite;
+}
+@keyframes art-twinkle {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+  50% {
+    transform: scale(0.6) rotate(20deg);
+  }
+}
+.art-zzz-z {
+  animation: art-zzz 2.4s ease-in-out infinite;
+}
+@keyframes art-zzz {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translateY(-3px);
+    opacity: 1;
+  }
+}
+.art-splash-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: art-splash-ring 0.8s ease-out both;
+}
+.art-splash-late {
+  animation-delay: 0.12s;
+}
+.art-splash-drop {
+  animation: art-splash-drop 0.7s ease-out both;
+}
+@keyframes art-splash-ring {
+  from {
+    transform: scale(0.2);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.15);
+    opacity: 0;
+  }
+}
+@keyframes art-splash-drop {
+  0% {
+    transform: translateY(14px) scale(0.4);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  55% {
+    transform: translateY(-4px) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(10px) scale(0.8);
+    opacity: 0;
+  }
+}
+
+/* Backdrop */
+.art-sun-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: art-sun-pulse 4s ease-in-out infinite;
+}
+@keyframes art-sun-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+}
+.art-cloud {
+  animation: art-cloud-drift 22s ease-in-out infinite alternate;
+}
+@keyframes art-cloud-drift {
+  to {
+    transform: translateX(16px);
+  }
+}
+.art-reeds {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: art-reeds-sway 5s ease-in-out infinite;
+}
+@keyframes art-reeds-sway {
+  0%,
+  100% {
+    transform: rotate(-1.5deg);
+  }
+  50% {
+    transform: rotate(1.5deg);
+  }
+}
+.art-ripple {
+  animation: art-ripple 5.5s ease-in-out infinite;
+}
+@keyframes art-ripple {
+  0%,
+  100% {
+    transform: translateX(0);
+    opacity: 0.3;
+  }
+  50% {
+    transform: translateX(6px);
+    opacity: 0.85;
+  }
+}
+
+/* Reduced motion: only big, sweeping decoration stops (drifting clouds, the pulsing sun halo).
+   Character life (blink, flutter, bobbing) and gameplay effects (splash) stay. */
+@media (prefers-reduced-motion: reduce) {
+  .art-cloud,
+  .art-sun-halo {
+    animation: none;
+  }
+}

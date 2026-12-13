@@ -16,7 +16,7 @@ npm run preview  # dist/ lokal ansehen
 
 - `src/core/` – Aufgaben-Generator (mit Seed), Rechenwege (S/H), Antwortprüfung mit Fehlerdiagnose, Lernstand
 - `src/components/Rechenstrich.tsx` – der Rechenstrich als SVG
-- `src/modes/` – Entdecken, Aufgabe finden (`Lesen.tsx`), Zeichnen, Rechenweg, Zuordnen, Lernstand (`Eltern.tsx`)
+- `src/modes/` – Entdecken, Aufgabe finden (`Lesen.tsx`), Zeichnen, Rechenweg, Zuordnen, Froschsprung (`Frosch.tsx`: Spiel mit animiertem Frosch auf dem Rechenstrich, Antworten per Zahlen-Tasten, Sternen und Teich; Bühne in `src/game/Szene.tsx`, Grafik, Klänge und Teich in `src/game/`), Lernstand (`Eltern.tsx`)
 - `src/worksheet/` – Arbeitsblätter (A4, Druck-CSS, Lösungen auf eigener Seite)
 
 Arbeitsblatt drucken: Menü (☰) → „Arbeitsblätter“ → „Drucken“. Für ein PDF im Druckdialog „Als PDF speichern“ wählen.

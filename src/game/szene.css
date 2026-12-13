@@ -1,0 +1,162 @@
+/* The Froschsprung stage (Szene.tsx). SVG units; font sizes come from the component. */
+
+.sz svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.sz text {
+  font-family: inherit;
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+
+.sz-line {
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.sz-tick {
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.sz-ziel {
+  stroke: #475569;
+  stroke-dasharray: 3 3;
+}
+
+.sz-arc {
+  fill: none;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+
+.sz-size {
+  font-weight: 800;
+}
+
+.sz-fwd .sz-arc {
+  stroke: var(--fwd);
+}
+.sz-fwd .sz-head,
+.sz-size.sz-fwd {
+  fill: var(--fwd);
+}
+.sz-back .sz-arc {
+  stroke: var(--back);
+}
+.sz-back .sz-head,
+.sz-size.sz-back {
+  fill: var(--back);
+}
+
+/* The chosen jump draws itself. */
+.sz-pending .sz-arc {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: sz-draw 0.55s ease-out forwards;
+}
+.sz-pending .sz-head,
+.sz-size.sz-pending {
+  opacity: 0;
+  animation: sz-appear 0.2s 0.5s forwards;
+}
+@keyframes sz-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes sz-appear {
+  to {
+    opacity: 1;
+  }
+}
+
+.sz-num {
+  fill: var(--ink);
+  font-weight: 800;
+}
+
+.sz-start {
+  fill: #0f172a;
+}
+
+.sz-box {
+  fill: #fff;
+  stroke: #64748b;
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+}
+
+.sz-tongue line {
+  stroke: #f472b6;
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.sz-tongue circle {
+  fill: #ec4899;
+}
+
+/* A new lily pad pops up from the water. */
+.sz-pop {
+  transform-box: fill-box;
+  transform-origin: 50% 60%;
+  animation: sz-pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+@keyframes sz-pop {
+  from {
+    transform: scale(0.1);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* Wrong answer: the frog shakes its head where it sits. */
+.sz-shake {
+  animation: sz-shake 0.5s ease-in-out;
+}
+@keyframes sz-shake {
+  20% {
+    transform: translateX(-5px);
+  }
+  40% {
+    transform: translateX(5px);
+  }
+  60% {
+    transform: translateX(-3px);
+  }
+  80% {
+    transform: translateX(3px);
+  }
+}
+
+/* The fly buzzes around its spot. */
+.sz-buzz {
+  animation: sz-buzz 2.6s ease-in-out infinite;
+}
+@keyframes sz-buzz {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(4px, -3px);
+  }
+  50% {
+    transform: translate(0, -5px);
+  }
+  75% {
+    transform: translate(-4px, -2px);
+  }
+}

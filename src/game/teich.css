@@ -1,0 +1,744 @@
+/*
+ * Styles for the pond (Teich.tsx) and the animals (tiere.tsx).
+ * Classes start with teich- or tier-; .teich, .teich-wasser and .teich-stand belong to styles.css.
+ */
+
+.teich-karte {
+  overflow: hidden;
+  border: 3px solid #7dd3fc;
+  border-radius: 22px;
+  background: #f0f9ff;
+  box-shadow: 0 4px 0 #bae6fd;
+}
+
+.teich-kopf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 16px 6px;
+  background: #e0f2fe;
+}
+
+.teich-kopf h3 {
+  margin: 0;
+  color: #0c4a6e;
+  font-size: 20px;
+}
+
+.teich-zahl {
+  padding: 2px 12px;
+  border-radius: 999px;
+  background: #fff;
+  color: #0369a1;
+  font-weight: 800;
+  font-size: 15px;
+}
+
+.teich-buehne {
+  position: relative;
+}
+
+.teich-bild {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.teich-bild text {
+  font-family: inherit;
+  font-weight: 800;
+  text-anchor: middle;
+}
+
+.teich-hinweis {
+  position: absolute;
+  top: 6%;
+  left: 50%;
+  width: min(78%, 420px);
+  margin: 0;
+  padding: 8px 14px;
+  transform: translateX(-50%);
+  border: 2px solid #7dd3fc;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #0c4a6e;
+  font-size: clamp(13px, 2.4vw, 17px);
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+}
+
+/* Progress to the next animal. */
+.teich-leiste {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px 10px;
+  background: #fff;
+  border-top: 2px solid #bae6fd;
+}
+
+.teich-naechstes {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: 2px dashed #7dd3fc;
+  border-radius: 50%;
+  background: #f0f9ff;
+}
+
+.teich-naechstes span {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fbbf24;
+  color: #fff;
+  font-weight: 900;
+  font-size: 16px;
+  box-shadow: 0 0 0 2px #fff;
+  animation: teich-k-wippen 1.6s ease-in-out infinite alternate;
+}
+
+.teich-leiste-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.teich-leiste-text p {
+  margin: 2px 0 0;
+  color: #1f2937;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.teich-sternreihe {
+  display: flex;
+  gap: 2px;
+}
+
+.teich-stern {
+  flex: 0 1 24px;
+  min-width: 0;
+  aspect-ratio: 1;
+  fill: #f1f5f9;
+  stroke: #cbd5e1;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.teich-stern.voll {
+  fill: #fbbf24;
+  stroke: #f59e0b;
+}
+
+@media (max-width: 420px) {
+  .teich-leiste-text p {
+    font-size: 14px;
+  }
+}
+
+/* Scene. */
+.teich-sonne {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: teich-k-drehen 40s linear infinite;
+}
+
+.teich-wolke {
+  animation: teich-k-wolke 26s ease-in-out infinite alternate;
+}
+
+.teich-wolke-2 {
+  animation-duration: 34s;
+  animation-direction: alternate-reverse;
+}
+
+.teich-schilf {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: teich-k-wiegen 5s ease-in-out infinite alternate;
+}
+
+.teich-welle,
+.tier-kreis {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: teich-k-welle 3.6s ease-out infinite;
+}
+
+.teich-welle-2 {
+  animation-delay: -1.2s;
+}
+
+.teich-welle-3 {
+  animation-delay: -2.4s;
+}
+
+.teich-glitzer {
+  animation: teich-k-glitzer 3s ease-in-out infinite;
+}
+
+.teich-glitzer-2 {
+  animation-delay: -1s;
+}
+
+.teich-glitzer-3 {
+  animation-delay: -2s;
+}
+
+/* Animals. */
+.tier-platz {
+  cursor: pointer;
+  outline: none;
+}
+
+.tier-platz:focus-visible .tier-tap {
+  filter: drop-shadow(0 0 4px #fde047);
+}
+
+.tier-tap,
+.tier-idle,
+.tier-ankunft {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.tier-hops {
+  animation: tier-hops 0.7s ease-out;
+}
+
+.tier-ankunft {
+  animation: tier-ankunft 1.3s cubic-bezier(0.3, 0.7, 0.4, 1) both;
+}
+
+.tier-i-schwimm {
+  transform-origin: center;
+  animation: tier-schwimm 16s ease-in-out infinite;
+}
+
+.tier-i-treib {
+  animation: tier-treib 7s ease-in-out infinite;
+}
+
+.tier-i-wipp {
+  animation: tier-wipp 2.4s ease-in-out infinite alternate;
+}
+
+.tier-i-atme {
+  animation: tier-atme 2.8s ease-in-out infinite alternate;
+}
+
+.tier-i-kriech {
+  animation: tier-kriech 14s ease-in-out infinite alternate;
+}
+
+.tier-i-krabbel {
+  animation: tier-krabbel 6s ease-in-out infinite;
+}
+
+.tier-i-hoppel {
+  animation: tier-hoppel 5s ease-in-out infinite;
+}
+
+.tier-i-flatter {
+  animation: tier-flatter 11s ease-in-out infinite;
+}
+
+.tier-i-schweb {
+  animation: tier-schweb 6s ease-in-out infinite;
+}
+
+.tier-i-summ {
+  animation: tier-summ 4s ease-in-out infinite;
+}
+
+.tier-i-kopf {
+  animation: tier-kopf 3.2s ease-in-out infinite alternate;
+}
+
+.tier-i-steh {
+  animation: tier-steh 4s ease-in-out infinite alternate;
+}
+
+.tier-fluegel-l,
+.tier-fluegel-r,
+.tier-fluegel-o,
+.tier-fluegel-u {
+  transform-box: fill-box;
+}
+
+.tier-i-flatter .tier-fluegel-l {
+  transform-origin: 100% 50%;
+  animation: tier-flattern 0.35s ease-in-out infinite alternate;
+}
+
+.tier-i-flatter .tier-fluegel-r {
+  transform-origin: 0% 50%;
+  animation: tier-flattern 0.35s ease-in-out infinite alternate;
+}
+
+.tier-i-schweb .tier-fluegel-o,
+.tier-i-summ .tier-fluegel-o {
+  transform-origin: 50% 100%;
+  animation: tier-surren 0.12s linear infinite alternate;
+}
+
+.tier-i-schweb .tier-fluegel-u {
+  transform-origin: 50% 0%;
+  animation: tier-surren 0.12s linear infinite alternate;
+}
+
+/* Next animal and name tags. */
+.teich-raetsel {
+  animation: teich-k-raetsel 2.2s ease-in-out infinite alternate;
+}
+
+.teich-frage circle,
+.teich-abzeichen circle {
+  fill: #fbbf24;
+  stroke: #fff;
+  stroke-width: 3;
+}
+
+.teich-frage text,
+.teich-abzeichen text {
+  fill: #fff;
+  font-size: 17px;
+}
+
+.teich-abzeichen text {
+  font-size: 14px;
+}
+
+.teich-frage {
+  animation: teich-k-wippen 1.6s ease-in-out infinite alternate;
+}
+
+.teich-schild {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: teich-k-schild 0.3s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+.teich-schild rect {
+  fill: #fff;
+  stroke: #0ea5e9;
+  stroke-width: 2.5;
+}
+
+.teich-schild text {
+  fill: #0c4a6e;
+  font-size: 18px;
+}
+
+.teich-glanzring {
+  fill: none;
+  stroke: #fde047;
+  stroke-width: 4;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: teich-k-glanzring 1s ease-out 0.5s 3 both;
+}
+
+.teich-funke {
+  fill: #fbbf24;
+  stroke: #f59e0b;
+  stroke-width: 1.5;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: teich-k-funke 1.4s ease-out 0.55s both;
+}
+
+@keyframes teich-k-drehen {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes teich-k-wolke {
+  to {
+    transform: translateX(60px);
+  }
+}
+
+@keyframes teich-k-wiegen {
+  from {
+    transform: rotate(-2.5deg);
+  }
+  to {
+    transform: rotate(2.5deg);
+  }
+}
+
+@keyframes teich-k-welle {
+  from {
+    transform: scale(0.5);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.3);
+    opacity: 0;
+  }
+}
+
+@keyframes teich-k-glitzer {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes teich-k-wippen {
+  from {
+    transform: translateY(-2px);
+  }
+  to {
+    transform: translateY(2px);
+  }
+}
+
+@keyframes teich-k-raetsel {
+  from {
+    opacity: 0.6;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes teich-k-schild {
+  from {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes teich-k-glanzring {
+  from {
+    transform: scale(0.4);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+@keyframes teich-k-funke {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(50px, 0) scale(0.7) rotate(140deg);
+    opacity: 0;
+  }
+}
+
+@keyframes tier-hops {
+  0% {
+    transform: none;
+  }
+  25% {
+    transform: translateY(-22px) scale(0.95, 1.08);
+  }
+  50% {
+    transform: translateY(0) scale(1.12, 0.88);
+  }
+  70% {
+    transform: translateY(-8px) rotate(-6deg);
+  }
+  85% {
+    transform: translateY(0) rotate(4deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes tier-ankunft {
+  0% {
+    transform: translateY(-140px) scale(0.2);
+    opacity: 0;
+  }
+  45% {
+    transform: translateY(0) scale(1.2, 0.8);
+    opacity: 1;
+  }
+  60% {
+    transform: translateY(-26px) scale(0.92, 1.1);
+  }
+  78% {
+    transform: translateY(0) scale(1.08, 0.94);
+  }
+  90% {
+    transform: translateY(-5px);
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes tier-schwimm {
+  0% {
+    transform: translateX(-60px) scaleX(1);
+  }
+  45% {
+    transform: translate(60px, 6px) scaleX(1);
+  }
+  50% {
+    transform: translate(60px, 6px) scaleX(-1);
+  }
+  95% {
+    transform: translateX(-60px) scaleX(-1);
+  }
+  100% {
+    transform: translateX(-60px) scaleX(1);
+  }
+}
+
+@keyframes tier-treib {
+  0%,
+  100% {
+    transform: translate(-10px, 0) rotate(-2deg);
+  }
+  25% {
+    transform: translate(0, 3px) rotate(0deg);
+  }
+  50% {
+    transform: translate(10px, 0) rotate(2deg);
+  }
+  75% {
+    transform: translate(0, 3px) rotate(0deg);
+  }
+}
+
+@keyframes tier-wipp {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes tier-atme {
+  from {
+    transform: scale(1, 1);
+  }
+  to {
+    transform: scale(1.03, 0.96);
+  }
+}
+
+@keyframes tier-kriech {
+  from {
+    transform: translateX(-14px);
+  }
+  to {
+    transform: translateX(14px);
+  }
+}
+
+@keyframes tier-krabbel {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20%,
+  30% {
+    transform: translateX(-24px);
+  }
+  60%,
+  70% {
+    transform: translateX(22px);
+  }
+}
+
+@keyframes tier-hoppel {
+  0%,
+  70%,
+  100% {
+    transform: none;
+  }
+  76% {
+    transform: translateY(-16px) scale(0.96, 1.05);
+  }
+  82% {
+    transform: translateY(0) scale(1.05, 0.95);
+  }
+  87% {
+    transform: translateY(-8px);
+  }
+  92% {
+    transform: none;
+  }
+}
+
+@keyframes tier-flatter {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(-4deg);
+  }
+  25% {
+    transform: translate(50px, -18px) rotate(6deg);
+  }
+  50% {
+    transform: translate(90px, 8px) rotate(0deg);
+  }
+  75% {
+    transform: translate(40px, 22px) rotate(-6deg);
+  }
+}
+
+@keyframes tier-flattern {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0.35);
+  }
+}
+
+@keyframes tier-schweb {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  30%,
+  38% {
+    transform: translate(-30px, -12px);
+  }
+  62%,
+  70% {
+    transform: translate(26px, 8px);
+  }
+}
+
+@keyframes tier-surren {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(0.6);
+  }
+}
+
+@keyframes tier-summ {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  25% {
+    transform: translate(34px, -16px) rotate(8deg);
+  }
+  50% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  75% {
+    transform: translate(-34px, -16px) rotate(-8deg);
+  }
+}
+
+@keyframes tier-kopf {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(5deg);
+  }
+}
+
+@keyframes tier-steh {
+  from {
+    transform: rotate(-1.5deg);
+  }
+  to {
+    transform: rotate(1.5deg);
+  }
+}
+
+/* Reduced motion: keep small, local life (bobbing, wings, taps, a calm entrance); drop travel, bursts and flashing. */
+@media (prefers-reduced-motion: reduce) {
+  .teich-sonne,
+  .teich-wolke,
+  .teich-glitzer,
+  .teich-raetsel {
+    animation: none;
+  }
+  .teich-glanzring,
+  .teich-funke {
+    display: none;
+  }
+  .tier-i-schwimm {
+    animation: tier-r-schwimm 4s ease-in-out infinite alternate;
+  }
+  .tier-i-flatter,
+  .tier-i-schweb,
+  .tier-i-summ,
+  .tier-i-krabbel,
+  .tier-i-kriech,
+  .tier-i-treib,
+  .tier-i-hoppel {
+    animation: tier-wipp 2.4s ease-in-out infinite alternate;
+  }
+  .tier-hops {
+    animation: tier-r-hops 0.5s ease-out;
+  }
+  .tier-ankunft {
+    animation: tier-r-ankunft 0.9s ease-out both;
+  }
+}
+
+@keyframes tier-r-schwimm {
+  from {
+    transform: translateX(-4px);
+  }
+  to {
+    transform: translate(4px, 2px);
+  }
+}
+
+@keyframes tier-r-hops {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes tier-r-ankunft {
+  from {
+    transform: translateY(-10px) scale(0.85);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}

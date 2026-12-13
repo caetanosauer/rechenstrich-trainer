@@ -1,7 +1,7 @@
 import type { Rng } from './rng';
 import type { MistakeId } from './types';
 
-export type Mode = 'lesen' | 'zeichnen' | 'rechenweg' | 'zuordnen' | 'sprechen';
+export type Mode = 'lesen' | 'zeichnen' | 'rechenweg' | 'zuordnen' | 'sprechen' | 'frosch';
 
 export const MODE_LABEL: Record<Mode, string> = {
   lesen: 'Aufgabe finden',
@@ -9,6 +9,7 @@ export const MODE_LABEL: Record<Mode, string> = {
   rechenweg: 'Rechenweg',
   zuordnen: 'Zuordnen',
   sprechen: 'Erklären (Sprechsatz)',
+  frosch: 'Froschsprung',
 };
 
 export interface Attempt {
@@ -29,13 +30,15 @@ export interface Progress {
   streak: Partial<Record<Mode, number>>;
   /** Strategy she preferred in "Entdecken" (no right or wrong). */
   vorlieben: { H: number; S: number };
+  /** Stars from "Froschsprung"; every ten bring a new animal to the pond. */
+  sterne: number;
 }
 
 const KEY = 'rechenstrich-trainer-v1';
 export const MAX_LEVEL = 2;
 const STREAK_TO_LEVEL_UP = 3;
 
-export const emptyProgress = (): Progress => ({ attempts: [], level: {}, streak: {}, vorlieben: { H: 0, S: 0 } });
+export const emptyProgress = (): Progress => ({ attempts: [], level: {}, streak: {}, vorlieben: { H: 0, S: 0 }, sterne: 0 });
 
 export function loadProgress(): Progress {
   try {
