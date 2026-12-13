@@ -16,10 +16,10 @@ npm run preview  # dist/ lokal ansehen
 
 - `src/core/` – Aufgaben-Generator (mit Seed), Rechenwege (S/H), Antwortprüfung mit Fehlerdiagnose, Lernstand
 - `src/components/Rechenstrich.tsx` – der Rechenstrich als SVG
-- `src/modes/` – Entdecken, Aufgabe finden (`Lesen.tsx`), Zeichnen, Rechenweg, Zuordnen, Elternansicht
+- `src/modes/` – Entdecken, Aufgabe finden (`Lesen.tsx`), Zeichnen, Rechenweg, Zuordnen, Lernstand (`Eltern.tsx`)
 - `src/worksheet/` – Arbeitsblätter (A4, Druck-CSS, Lösungen auf eigener Seite)
 
-Arbeitsblatt drucken: Reiter „Arbeitsblätter“ → „Drucken“. Für ein PDF im Druckdialog „Als PDF speichern“ wählen.
+Arbeitsblatt drucken: Menü (☰) → „Arbeitsblätter“ → „Drucken“. Für ein PDF im Druckdialog „Als PDF speichern“ wählen.
 Die Blatt-Nummer ist der Seed: gleiche Nummer und gleiche Einstellungen ergeben dasselbe Blatt.
 
 Jeder Push auf `main` testet, baut und veröffentlicht die Seite über GitHub Actions.

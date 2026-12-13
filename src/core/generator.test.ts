@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { crossesTen, generateComparison, generateSet, generateTask, isSuitable, similarTask, type GenOptions } from './generator';
 import { makeRng } from './rng';
-import { beschreibung, classifyJumps, idee, preferredVariant, solve, sprechsatz } from './strategy';
+import { beschreibung, classifyJumps, fmtTotal, idee, preferredVariant, solve, sprechsatz } from './strategy';
 import type { Op, Task } from './types';
 
 const t = (a: number, op: Op, b: number): Task => ({ a, op, b });
@@ -52,6 +52,11 @@ describe('solve', () => {
 });
 
 describe('wording', () => {
+  it('shows all jumps together as one number', () => {
+    expect(fmtTotal([-30, 3])).toBe('−27');
+    expect(fmtTotal([2, 26])).toBe('+28');
+  });
+
   it('explains H with the numbers and direction of the task', () => {
     expect(idee('H', { a: 52, op: '-', b: 27 })).toContain('wieder ein Stück vor. 27 ist fast 30. Minus 30 ist leichter, aber das sind 3 zu viel.');
     expect(idee('H', { a: 34, op: '+', b: 28 })).toContain('wieder ein Stück zurück. 28 ist fast 30. Plus 30');

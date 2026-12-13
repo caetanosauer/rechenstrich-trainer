@@ -4,7 +4,7 @@ import { Rechenstrich } from '../components/Rechenstrich';
 import { checkLesen } from '../core/check';
 import { generateTask } from '../core/generator';
 import { pickFocus } from '../core/progress';
-import { fmtDelta, fmtTask, fmtTotal, STRATEGY_NAME } from '../core/strategy';
+import { fmtTask, fmtTotal, STRATEGY_NAME } from '../core/strategy';
 import type { Finding, MistakeId, Op, Solution, Strategy, Variant } from '../core/types';
 import { difficultyFor, useSession, useTasks } from '../session';
 
@@ -137,11 +137,11 @@ function Hint({ sol, step, setStep }: { sol: Solution; step: number; setStep(n: 
   const [msg, setMsg] = useState('');
   const jumps = sol.jumps;
   if (step >= jumps.length) {
-    const sum = jumps.map((j) => fmtDelta(j.delta)).join(' ');
+    const say = (d: number) => `${Math.abs(d)} ${d < 0 ? 'zurück' : 'vor'}`;
     return (
       <div className="hintbox">
         <p>
-          Alle Sprünge zusammen: <b>{sum}</b> ist dasselbe wie <b>{fmtDelta(sol.result - sol.task.a)}</b>.
+          Erst {jumps.map((j) => say(j.delta)).join(', dann ')}. Zusammen sind das <b>{say(sol.result - sol.task.a)}</b>.
         </p>
         <p>Der grüne Pfeil zeigt den ganzen Weg vom Start bis zum Ende.</p>
       </div>

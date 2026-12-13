@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Menu } from './components/Menu';
 import { randomSeed } from './core/rng';
 import { Eltern } from './modes/Eltern';
 import { Entdecken } from './modes/Entdecken';
@@ -17,7 +18,7 @@ const ROUTES = [
   { id: 'rechenweg', label: 'Rechenweg', icon: '📝' },
   { id: 'zuordnen', label: 'Zuordnen', icon: '🔗' },
   { id: 'arbeitsblatt', label: 'Arbeitsblätter', icon: '🖨️' },
-  { id: 'eltern', label: 'Eltern', icon: '📊' },
+  { id: 'eltern', label: 'Lernstand', icon: '📊' },
 ] as const;
 type Route = (typeof ROUTES)[number]['id'];
 
@@ -47,18 +48,18 @@ export function App() {
     window.history.replaceState(null, '', `#arbeitsblatt?${toQuery(s)}`);
   };
 
+  const page = ROUTES.find((r) => r.id === route)!;
   const practice = route !== 'arbeitsblatt' && route !== 'eltern';
   return (
     <>
       <header className="app-header no-print">
-        <h1>Rechenstrich-Trainer</h1>
-        <nav>
-          {ROUTES.map((r) => (
-            <a key={r.id} href={`#${r.id}`} className={route === r.id ? 'on' : ''}>
-              <span aria-hidden>{r.icon}</span> {r.label}
-            </a>
-          ))}
-        </nav>
+        <Menu items={ROUTES} current={route} />
+        <div className="app-title">
+          <h1>Rechenstrich-Trainer</h1>
+          <p>
+            <span aria-hidden>{page.icon}</span> {page.label}
+          </p>
+        </div>
         {practice && (
           <span className="seg" title="Rechenart">
             {(

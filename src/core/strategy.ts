@@ -6,9 +6,8 @@ export const opSymbol = (op: Op) => (op === '+' ? '+' : '−');
 export const fmtTask = (t: Task) => `${t.a} ${opSymbol(t.op)} ${t.b}`;
 export const fmtDelta = (d: number) => `${d < 0 ? '−' : '+'}${Math.abs(d)}`;
 
-/** All jumps joined into the one "real" jump, e.g. "−30 +3 = −27". */
-export const fmtTotal = (deltas: number[]) =>
-  `${deltas.map(fmtDelta).join(' ')} = ${fmtDelta(deltas.reduce((a, b) => a + b, 0))}`;
+/** All jumps joined into the one "real" jump, e.g. "−27". No equation: she does not know negative numbers yet. */
+export const fmtTotal = (deltas: number[]) => fmtDelta(deltas.reduce((a, b) => a + b, 0));
 
 /** German wording that depends on the operation. */
 export function words(op: Op) {
