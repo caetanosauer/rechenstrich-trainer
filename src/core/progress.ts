@@ -4,7 +4,7 @@ import type { MistakeId } from './types';
 export type Mode = 'lesen' | 'zeichnen' | 'rechenweg' | 'zuordnen' | 'sprechen';
 
 export const MODE_LABEL: Record<Mode, string> = {
-  lesen: 'Lesen',
+  lesen: 'Aufgabe finden',
   zeichnen: 'Zeichnen',
   rechenweg: 'Rechenweg',
   zuordnen: 'Zuordnen',

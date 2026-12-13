@@ -74,7 +74,7 @@ function WegTask({ sol, level, onNext }: { sol: Solution; level: number; onNext(
       { a: f.num('l2a'), op: ops[1], b: f.num('l2b'), r: f.num('l2r') },
     ]);
     if (checks === 0) {
-      const tags: MistakeId[] = sol.variant === 'H' ? ['korrektur_vergessen', 'korrektur_falsch'] : [];
+      const tags: MistakeId[] = sol.variant === 'H' || task.b % 10 >= 7 ? ['korrektur_vergessen', 'korrektur_falsch'] : [];
       record({ mode: 'rechenweg', ok: r.correct, mistakes: [...new Set(r.findings.map((x) => x.mistake))], tags });
     }
     setChecks(checks + 1);

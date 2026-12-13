@@ -5,7 +5,7 @@ import type { Op, Solution, Strategy, Variant } from '../core/types';
 export type SheetType = 'lesen' | 'zeichnen' | 'zuordnen' | 'rechenweg' | 'ze';
 
 export const SHEET_TYPES: { id: SheetType; label: string }[] = [
-  { id: 'lesen', label: 'Lesen: Welche Aufgabe wurde gerechnet?' },
+  { id: 'lesen', label: 'Aufgabe finden: Welche Aufgabe wurde gerechnet?' },
   { id: 'zeichnen', label: 'Zeichnen: Löse mit dem Rechenstrich' },
   { id: 'zuordnen', label: 'Zuordnen: Welche Beschreibung passt?' },
   { id: 'rechenweg', label: 'Rechenweg aufschreiben' },

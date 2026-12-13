@@ -12,7 +12,7 @@ import { fromQuery, toQuery, type SheetSettings } from './worksheet/sheet';
 
 const ROUTES = [
   { id: 'entdecken', label: 'Entdecken', icon: '🔍' },
-  { id: 'lesen', label: 'Lesen', icon: '👀' },
+  { id: 'lesen', label: 'Aufgabe finden', icon: '👀' },
   { id: 'zeichnen', label: 'Zeichnen', icon: '✏️' },
   { id: 'rechenweg', label: 'Rechenweg', icon: '📝' },
   { id: 'zuordnen', label: 'Zuordnen', icon: '🔗' },

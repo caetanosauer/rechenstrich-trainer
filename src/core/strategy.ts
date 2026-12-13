@@ -78,6 +78,17 @@ export function beschreibung(variant: Variant, op: Op): string {
   return `Ich rechne mit einer Hilfsaufgabe. Dann rechne ich die Einer wieder ${w.her}, die ich zu viel ${w.hin}gegangen bin.`;
 }
 
+/** The idea behind a way of calculating, explained with the numbers of the task. */
+export function idee(variant: Variant, task: Task): string {
+  const w = words(task.op);
+  if (variant === 'NZ') return `Zuerst zum Nachbarzehner, dann den Rest. Auch das ist schrittweise: Alle Sprünge gehen ${w.hin}.`;
+  if (variant === 'ZE') return `Ich springe nur in eine Richtung (${w.hin}), bis ich alles ${w.getan} habe.`;
+  const { round, corr } = helperParts(task);
+  const near = corr <= 3 ? `${task.b} ist fast ${round}. ` : '';
+  const cap = w.rechne[0].toUpperCase() + w.rechne.slice(1);
+  return `Ich springe absichtlich zu weit und gehe dann wieder ein Stück ${w.her}. ${near}${cap} ${round} ist leichter, aber das ${corr === 1 ? 'ist' : 'sind'} ${corr} zu viel.`;
+}
+
 /** Sentence frame for saying the calculation aloud, split into parts. */
 export function sprechsatz(sol: Solution): string[] {
   const w = words(sol.task.op);
@@ -110,4 +121,4 @@ export const STRATEGY_NAME: Record<Strategy, string> = {
 };
 
 export const MERKSATZ =
-  'Nur Rückwärtssprünge (bei Minus) = S. Zu weit springen und dann zurück/vor korrigieren = H.';
+  'Alle Sprünge gehen in dieselbe Richtung = S. Erst zu weit springen und dann in die andere Richtung korrigieren = H.';

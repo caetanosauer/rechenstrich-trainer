@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { crossesTen, generateSet, isSuitable, similarTask, type GenOptions } from './generator';
+import { crossesTen, generateComparison, generateSet, generateTask, isSuitable, similarTask, type GenOptions } from './generator';
 import { makeRng } from './rng';
-import { beschreibung, classifyJumps, preferredVariant, solve, sprechsatz } from './strategy';
+import { beschreibung, classifyJumps, idee, preferredVariant, solve, sprechsatz } from './strategy';
 import type { Op, Task } from './types';
 
 const t = (a: number, op: Op, b: number): Task => ({ a, op, b });
@@ -52,6 +52,24 @@ describe('solve', () => {
 });
 
 describe('wording', () => {
+  it('explains H with the numbers and direction of the task', () => {
+    expect(idee('H', { a: 52, op: '-', b: 27 })).toContain('wieder ein Stück vor. 27 ist fast 30. Minus 30 ist leichter, aber das sind 3 zu viel.');
+    expect(idee('H', { a: 34, op: '+', b: 28 })).toContain('wieder ein Stück zurück. 28 ist fast 30. Plus 30');
+  });
+
+  it('explains that going to the next ten first is also stepwise', () => {
+    expect(idee('NZ', { a: 52, op: '-', b: 27 })).toContain('Auch das ist schrittweise: Alle Sprünge gehen zurück.');
+    expect(idee('NZ', { a: 58, op: '+', b: 28 })).toContain('Alle Sprünge gehen vor.');
+  });
+
+  it('uses the singular for a correction of 1', () => {
+    expect(idee('H', { a: 96, op: '-', b: 29 })).toContain('aber das ist 1 zu viel.');
+  });
+
+  it('does not call a far number "fast" a round ten', () => {
+    expect(idee('H', { a: 52, op: '-', b: 23 })).not.toContain('fast');
+  });
+
   it('builds the sentence frame for saying it aloud', () => {
     expect(sprechsatz(solve(t(56, '-', 27), 'H')!).join(' ')).toBe(
       'Minus 30 ist 26. Ich habe 3 zu viel weggenommen, also plus 3 ist 29.',
@@ -116,11 +134,28 @@ describe('generator', () => {
     }
   });
 
-  it('S tasks: second number ends in 1 to 6, all jumps in one direction', () => {
-    for (const sol of generateSet(11, 30, { op: 'mix', strategy: 'S', difficulty: 2 })) {
-      expect(sol.task.b % 10).toBeGreaterThanOrEqual(1);
-      expect(sol.task.b % 10).toBeLessThanOrEqual(6);
-      expect(classifyJumps(sol.jumps)).toBe('S');
+  it('S tasks: all jumps in one direction, with low and high ones', () => {
+    for (const difficulty of [1, 2, 3] as const) {
+      const rng = makeRng(11);
+      const set = Array.from({ length: 500 }, () => generateTask(rng, { op: 'mix', strategy: 'S', difficulty }));
+      for (const sol of set) expect(classifyJumps(sol.jumps)).toBe('S');
+      const high = set.filter((s) => s.task.b % 10 >= 7).length;
+      expect(high).toBeGreaterThan(150);
+      expect(high).toBeLessThan(250);
+    }
+  });
+
+  it('comparison tasks: both ways possible, each one the better fit in a good share', () => {
+    for (const op of ['-', '+', 'mix'] as const) {
+      const rng = makeRng(21);
+      const tasks = Array.from({ length: 200 }, () => generateComparison(rng, op));
+      for (const task of tasks) {
+        expect(solve(task, 'H')).not.toBeNull();
+        expect(solve(task, 'ZE')).not.toBeNull();
+      }
+      const near = tasks.filter((x) => x.b % 10 >= 7).length;
+      expect(near).toBeGreaterThan(70);
+      expect(near).toBeLessThan(130);
     }
   });
 

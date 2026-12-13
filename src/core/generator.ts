@@ -35,7 +35,6 @@ export function isSuitable(t: Task, variant: Variant, difficulty: Difficulty): b
     const allowed = difficulty === 1 ? [8, 9] : [7, 8, 9];
     return allowed.includes(ones) && cross;
   }
-  if (ones > 6) return false;
   if (variant === 'NZ') return cross;
   if (difficulty === 1) return !cross;
   if (difficulty === 3) return cross;
@@ -72,12 +71,24 @@ function pickVariant(rng: Rng, opts: GenOptions): Variant {
 export function generateTask(rng: Rng, opts: GenOptions): Solution {
   const variant = pickVariant(rng, opts);
   const op: Op = opts.op === 'mix' ? (rng.chance(0.6) ? '-' : '+') : opts.op;
-  // H: second number ends in 8 or 9, sometimes 7. S: ends in 1-6.
+  // H: second number ends in 8 or 9, sometimes 7. S: any ones, often 7-9 too, so the digit does not give H away.
   const r = rng.next();
-  const ones = variant === 'H' ? (opts.difficulty > 1 && r < 0.15 ? 7 : r < 0.55 ? 8 : 9) : rng.int(1, 6);
+  const ones =
+    variant === 'H'
+      ? opts.difficulty > 1 && r < 0.15 ? 7 : r < 0.55 ? 8 : 9
+      : r < 0.4 ? rng.int(7, opts.difficulty > 1 ? 9 : 8) : rng.int(1, 6);
   let list = candidates(op, variant, opts.difficulty, ones);
   for (let o = 1; list.length === 0 && o <= 9; o++) list = candidates(op, variant, opts.difficulty, o);
   return solve(rng.pick(list), variant)!;
+}
+
+/** A task for comparing both ways: H fits well in about half of them, S in the others. Both are always possible. */
+export function generateComparison(rng: Rng, op: Op | 'mix'): Task {
+  const near = rng.chance(0.5);
+  for (;;) {
+    const { task } = generateTask(rng, { op, strategy: near ? 'H' : 'S', difficulty: 2 });
+    if (near || (task.b % 10 <= 6 && solve(task, 'H'))) return task;
+  }
 }
 
 const key = (t: Task) => `${t.a}${t.op}${t.b}`;

@@ -1,26 +1,34 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Field, Keypad, OpChoice, useFields } from '../components/inputs';
+import { Field, Keypad, Merke, OpChoice, useFields } from '../components/inputs';
 import { Rechenstrich } from '../components/Rechenstrich';
-import { generateTask } from '../core/generator';
-import { fmtTask, fmtTotal, helperParts, opSymbol, resultOf, solve, sprechsatz } from '../core/strategy';
+import { generateComparison } from '../core/generator';
+import { fmtTask, fmtTotal, helperParts, idee, opSymbol, resultOf, solve, sprechsatz, STRATEGY_NAME } from '../core/strategy';
 import type { Op, Solution, Strategy, Task } from '../core/types';
 import { useSession } from '../session';
 
 const DONE = 3;
+const NONE: Record<Strategy, number> = { S: 0, H: 0 };
 
 export function Entdecken() {
   const { rng, opPref, vote } = useSession();
-  const fresh = () => generateTask(rng, { op: opPref, strategy: 'H', difficulty: 2 }).task;
+  const fresh = () => generateComparison(rng, opPref);
   const [task, setTask] = useState<Task>(fresh);
-  const [step, setStep] = useState(0);
+  const [way, setWay] = useState<Strategy>('S');
+  const [steps, setSteps] = useState(NONE);
   const [playing, setPlaying] = useState(false);
   const [sVariant, setSVariant] = useState<'ZE' | 'NZ'>('ZE');
   const [choice, setChoice] = useState<Strategy>();
   const [own, setOwn] = useState(false);
 
+  const step = steps[way];
+  const setStep = (n: number) => setSteps((x) => ({ ...x, [way]: n }));
+  const show = (w: Strategy) => {
+    setWay(w);
+    setPlaying(false);
+  };
   const start = (t: Task) => {
     setTask(t);
-    setStep(0);
+    setSteps(NONE);
     setPlaying(false);
     setChoice(undefined);
     setOwn(false);
@@ -31,13 +39,17 @@ export function Entdecken() {
     if (step >= DONE) return setPlaying(false);
     const id = setTimeout(() => setStep(step + 1), 1700);
     return () => clearTimeout(id);
-  }, [playing, step]);
+  }, [playing, step, way]);
 
   const s = solve(task, sVariant) ?? solve(task, 'ZE') ?? solve(task, 'NZ');
   const h = solve(task, 'H');
+  const sol = way === 'S' ? s : h;
+  const other: Strategy = way === 'S' ? 'H' : 'S';
   const domain = [s, h].flatMap((x) => (x ? x.jumps.map((j) => j.to) : []));
-  const { round } = helperParts(task);
-  const nearTen = task.b % 10 >= 8;
+  const { round, corr } = helperParts(task);
+  const near = corr <= 3;
+  const known = steps.S >= 2 || steps.H >= 2;
+  const bothSeen = steps.S >= DONE && steps.H >= DONE;
 
   return (
     <div className="mode">
@@ -45,14 +57,35 @@ export function Entdecken() {
         <h2>Entdecken: Zwei Wege, ein Ergebnis</h2>
       </header>
       <p className="aufgabe">
-        {fmtTask(task)} = <span className={step >= 2 ? 'ergebnis' : 'ergebnis leer'}>{step >= 2 ? resultOf(task) : '?'}</span>
+        {fmtTask(task)} = <span className={known ? 'ergebnis' : 'ergebnis leer'}>{known ? resultOf(task) : '?'}</span>
       </p>
 
+      <div className="wegwahl">
+        <span className="seg">
+          {(['S', 'H'] as Strategy[]).map((w) => (
+            <button type="button" key={w} className={way === w ? 'on' : ''} aria-pressed={way === w} onClick={() => show(w)}>
+              {STRATEGY_NAME[w]}
+              {steps[w] >= DONE && ' ✓'}
+            </button>
+          ))}
+        </span>
+        {sol && (
+          <p className="info">
+            <span aria-hidden>ℹ️</span> {idee(sol.variant, task)}
+          </p>
+        )}
+      </div>
+
       <div className="row">
-        <button type="button" className="btn primary" onClick={() => (step >= DONE ? (setStep(0), setPlaying(true)) : setPlaying(!playing))}>
+        <button
+          type="button"
+          className="btn primary"
+          disabled={!sol}
+          onClick={() => (step >= DONE ? (setStep(0), setPlaying(true)) : setPlaying(!playing))}
+        >
           {playing ? '⏸ Pause' : '▶ Abspielen'}
         </button>
-        <button type="button" className="btn soft" disabled={step >= DONE} onClick={() => setStep(step + 1)}>
+        <button type="button" className="btn soft" disabled={!sol || step >= DONE} onClick={() => setStep(step + 1)}>
           Nächster Schritt ➜
         </button>
         <button type="button" className="btn soft" onClick={() => (setStep(0), setPlaying(false), setChoice(undefined))}>
@@ -67,29 +100,34 @@ export function Entdecken() {
       </div>
       {own && <OwnTask onStart={start} />}
 
-      <div className="duo">
-        <Panel
-          title="Schrittweise (S)"
-          sol={s}
-          step={step}
-          domain={domain}
-          extra={
-            solve(task, 'ZE') && solve(task, 'NZ') ? (
-              <span className="seg small">
-                <button type="button" className={sVariant === 'ZE' ? 'on' : ''} onClick={() => setSVariant('ZE')}>
-                  Erst Zehner, dann Einer
-                </button>
-                <button type="button" className={sVariant === 'NZ' ? 'on' : ''} onClick={() => setSVariant('NZ')}>
-                  Zuerst zum Nachbarzehner
-                </button>
-              </span>
-            ) : null
-          }
-        />
-        <Panel title="Mit Hilfsaufgabe (H)" sol={h} step={step} domain={domain} />
-      </div>
+      <Panel
+        key={way}
+        sol={sol}
+        step={step}
+        domain={domain}
+        extra={
+          way === 'S' && solve(task, 'ZE') && solve(task, 'NZ') ? (
+            <span className="seg small">
+              <button type="button" className={sVariant === 'ZE' ? 'on' : ''} onClick={() => setSVariant('ZE')}>
+                Erst Zehner, dann Einer
+              </button>
+              <button type="button" className={sVariant === 'NZ' ? 'on' : ''} onClick={() => setSVariant('NZ')}>
+                Zuerst zum Nachbarzehner
+              </button>
+            </span>
+          ) : null
+        }
+      />
 
-      {step >= DONE && s && h && (
+      {step >= DONE && s && h && steps[other] < DONE && (
+        <div className="row">
+          <button type="button" className="btn primary" onClick={() => show(other)}>
+            Und jetzt: {STRATEGY_NAME[other]} ➜
+          </button>
+        </div>
+      )}
+      {bothSeen && <Merke />}
+      {bothSeen && (
         <section className="vergleich">
           <p className="gleich">⭐ Beide Wege landen bei {resultOf(task)}!</p>
           <h3>Welcher Weg ist für dich einfacher? Warum?</h3>
@@ -111,18 +149,16 @@ export function Entdecken() {
           {choice === 'S' && (
             <p className="feedback good">
               Schrittweise geht immer: Du springst nur in eine Richtung.{' '}
-              {nearTen && (
-                <>
-                  Tipp: {task.b} liegt ganz nah bei {round}. Da ist die Hilfsaufgabe oft schneller – probier sie beim nächsten Mal aus!
-                </>
-              )}
+              {near
+                ? `Tipp: Schau auf die Einer! ${task.b} liegt ganz nah bei ${round}. Da ist die Hilfsaufgabe oft schneller – probier sie beim nächsten Mal aus!`
+                : `Und schau auf die Einer: Mit ${round} statt ${task.b} hättest du ${corr} zu viel. Da ist schrittweise oft einfacher.`}
             </p>
           )}
           {choice === 'H' && (
             <p className="feedback good">
-              {nearTen
-                ? `Gute Idee! ${task.b} ist fast ${round}. Mit dem glatten Zehner rechnest du schnell – du darfst nur den kleinen Sprung zurück nicht vergessen.`
-                : `Das geht! Denk an den Korrektursprung: Von ${task.b} bis ${round} sind es ${round - task.b}.`}
+              {near
+                ? `Gute Idee! ${task.b} ist fast ${round}. Mit dem glatten Zehner rechnest du schnell – du darfst nur den kleinen Korrektursprung nicht vergessen.`
+                : `Das geht! Schau aber auf die Einer: Von ${task.b} bis ${round} sind es ${corr}. Bei so einer großen Korrektur ist schrittweise oft einfacher.`}
             </p>
           )}
         </section>
@@ -131,28 +167,24 @@ export function Entdecken() {
   );
 }
 
-function Panel({ title, sol, step, domain, extra }: { title: string; sol: Solution | null; step: number; domain: number[]; extra?: ReactNode }) {
+function Panel({ sol, step, domain, extra }: { sol: Solution | null; step: number; domain: number[]; extra?: ReactNode }) {
   if (!sol) {
     return (
       <div className="card">
-        <h3>{title}</h3>
         <p>Dieser Rechenweg passt bei dieser Aufgabe nicht gut.</p>
       </div>
     );
   }
   const shown = sol.jumps.slice(0, step);
   return (
-    <div className="card">
-      <h3>
-        {title} {extra}
-      </h3>
+    <div className="card weg">
+      {extra}
       <Rechenstrich
         start={sol.task.a}
         domain={domain}
         jumps={shown.map((j, i) => ({ delta: j.delta, draw: i === step - 1 }))}
         total={step >= DONE ? fmtTotal(sol.jumps.map((j) => j.delta)) : null}
         colorDirs
-        width={520}
       />
       <ol className="schritte">
         {sol.jumps.map((j, i) => (

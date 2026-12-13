@@ -515,14 +515,32 @@ main {
 
 /* ---------- Entdecken ---------- */
 
-.duo {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
+.weg .seg.small {
+  margin: 0 0 6px;
 }
 
-.duo h3 {
-  font-size: 19px;
+.wegwahl {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.wegwahl .seg {
+  flex-shrink: 0;
+}
+
+.info {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-height: 68px;
+  margin: 0;
+  padding: 8px 12px;
+  border: 1.5px solid #bfdbfe;
+  border-radius: 12px;
+  background: #eff6ff;
+  font-size: 16px;
 }
 
 .schritte {
@@ -531,9 +549,9 @@ main {
   font-size: 22px;
 }
 
-.duo .satz {
+.weg .satz {
   margin: 6px 0 0;
-  font-size: 17px;
+  font-size: 19px;
 }
 
 .vergleich {
@@ -1159,10 +1177,13 @@ td.low {
 }
 
 @media (max-width: 820px) {
-  .duo,
   .match-lines,
   .match-texts {
     grid-template-columns: 1fr;
+  }
+  .wegwahl {
+    flex-direction: column;
+    align-items: stretch;
   }
   .match-texts {
     position: static;
